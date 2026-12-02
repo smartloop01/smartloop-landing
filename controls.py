@@ -9,8 +9,8 @@ def section_title(kicker: str, title: str, subtitle: str | None = None) -> ft.Co
     # Lista base: texto pequeno de categoria + titulo principal.
     controls: list[ft.Control] = []
     if kicker:
-        controls.append(ft.Text(kicker.upper(), size=20, weight=ft.FontWeight.W_700, color=theme.BLUE))
-    controls.append(ft.Text(title, style=theme.title_style(24), text_align=ft.TextAlign.CENTER))
+        controls.append(ft.Text(kicker, size=15, weight=ft.FontWeight.W_700, color=theme.SIGNAL))
+    controls.append(ft.Text(title, style=theme.title_style(32), text_align=ft.TextAlign.CENTER))
 
     # Subtitulo opcional. Use quando quiser explicar melhor a secao.
     if subtitle:
@@ -40,8 +40,9 @@ class GlowButton(ft.Container):
         # Conteudo visual do botao: icone + texto.
         self.content = ft.Row(
             [
-                ft.Icon(icon, size=18, color=theme.WHITE),
-                ft.Text(label, size=15, weight=ft.FontWeight.W_700, color=theme.WHITE),
+                ft.Icon(icon, size=18, color=theme.NAVY if primary else theme.WHITE),
+                ft.Text(label, size=15, weight=ft.FontWeight.W_800,
+                        color=theme.NAVY if primary else theme.WHITE),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             tight=True,
@@ -49,20 +50,20 @@ class GlowButton(ft.Container):
         )
 
         # Aparencia padrao do botao.
-        self.padding = ft.Padding(22, 22, 22, 22)
+        self.padding = ft.Padding(24, 16, 24, 16)
         self.border_radius = ft.BorderRadius(
-            top_left=14,
-            top_right=14,
-            bottom_left=14,
-            bottom_right=14,
+            top_left=40,
+            top_right=40,
+            bottom_left=40,
+            bottom_right=40,
         )
 
-        # Botoes primarios usam gradiente; secundarios usam fundo translucido.
-        self.default_gradient = theme.gradient() if primary else None
-        self.default_bgcolor = None if primary else ft.Colors.with_opacity(0.10, theme.BLUE)
-        self.gradient = self.default_gradient
+        # Botoes primarios sao amarelos; secundarios tem contorno branco.
+        self.default_gradient = None
+        self.default_bgcolor = theme.SIGNAL if primary else ft.Colors.with_opacity(0.04, theme.WHITE)
+        self.gradient = None
         self.bgcolor = self.default_bgcolor
-        self.border = None if primary else ft.Border.all(1, ft.Colors.with_opacity(0.10,theme.BLUE))
+        self.border = None if primary else ft.Border.all(1.5, ft.Colors.with_opacity(0.45, theme.WHITE))
         self.shadow = None
         self.animate = ft.Animation(260, ft.AnimationCurve.EASE_OUT)
         self.animate_scale = ft.Animation(220, ft.AnimationCurve.EASE_OUT)
@@ -75,10 +76,11 @@ class GlowButton(ft.Container):
         """Efeito quando o mouse passa por cima do botao."""
 
         active = e.data == "true"
-        self.scale = ft.Scale(1.035 if active else 1)
+        self.scale = ft.Scale(1.03 if active else 1)
         if self.primary:
-            self.gradient = None if active else self.default_gradient
-            self.bgcolor = "#16A34A" if active else self.default_bgcolor
+            self.bgcolor = "#FFD666" if active else self.default_bgcolor
+        else:
+            self.bgcolor = ft.Colors.with_opacity(0.12 if active else 0.04, theme.WHITE)
         self.shadow = None
         self.update()
 
@@ -116,12 +118,11 @@ class GlassCard(ft.Container):
             end=ft.Alignment(1, 1),
             colors=gradient_colors
             or [
-                ft.Colors.with_opacity(0.20, theme.BLUE),
-                ft.Colors.with_opacity(0.08, theme.BLUE),
-                ft.Colors.with_opacity(0.08, theme.BLUE),
+                ft.Colors.with_opacity(0.07, theme.WHITE),
+                ft.Colors.with_opacity(0.02, theme.WHITE),
             ],
         )
-        self.border = ft.Border.all(2, ft.Colors.with_opacity(0.16, theme.WHITE))
+        self.border = ft.Border.all(1, ft.Colors.with_opacity(0.10, theme.WHITE))
         self.shadow = None
         self.animate = ft.Animation(260, ft.AnimationCurve.EASE_OUT)
         self.animate_scale = ft.Animation(220, ft.AnimationCurve.EASE_OUT)
@@ -134,8 +135,8 @@ class GlassCard(ft.Container):
         """Aumenta levemente o card quando o mouse passa por cima."""
 
         active = e.data == "true"
-        self.scale = ft.Scale(1.025 if active else 1)
-        self.border = ft.Border.all(1, ft.Colors.with_opacity(0.34 if active else 0.16, theme.WHITE))
+        self.scale = ft.Scale(1.015 if active else 1)
+        self.border = ft.Border.all(1, ft.Colors.with_opacity(0.30 if active else 0.10, theme.WHITE))
         self.shadow = None
         self.update()
 

@@ -1,13 +1,20 @@
 from dataclasses import dataclass
 
 
+# Dados da empresa exibidos no rodape.
+COMPANY_LEGAL_NAME = "SmartLuup Tecnologia Ltda"
+COMPANY_CNPJ = "44.271.186/0001-99"
+
+
 # Dados de contato usados nos botoes e no rodape.
 # Para trocar links do site, edite os valores abaixo.
 @dataclass(frozen=True)
 class ContactConfig:
     email: str = "smartloopgmail@gmail.com"
     whatsapp: str = "https://wa.me/5516991327011?text=Ola%2C%20quero%20um%20orcamento%20para%20minha%20empresa"
-    instagram: str = "https://www.instagram.com/smartluup"
+    instagram: str = "" \
+    "" \
+    ""
     linkedin: str = "https://www.linkedin.com/in/valter-lira"
     github: str = "https://github.com/smartloop01"
 
@@ -119,24 +126,30 @@ for project in PROJECTS:
 
 
 # Depoimentos exibidos no slider automatico.
-# Cada item tem nome, cargo, texto e iniciais para o avatar circular.
-TESTIMONIALS = [
-    {
-        "nome": "Cristina Costa",
-        "cargo": "Diretora de Operações",
-        "texto": "A SmartLuup automatizou rotinas criticas e liberou nosso time para pensar no crescimento.",
-        "iniciais": "CC",
-    },
-    {
-        "nome": "Raphael Hassan",
-        "cargo": "CEO, NovaLog",
-        "texto": "O projeto ficou elegante, rapido e muito alinhado com os processos da empresa.",
-        "iniciais": "RM",
-    },
-    {
-        "nome": "Cecilia Torres",
-        "cargo": "Head de Produto",
-        "texto": "Ganhamos previsibilidade, integração e uma experiência digital muito superior.",
-        "iniciais": "CT",
-    },
-]
+# Use apenas depoimentos REAIS, com autorizacao do cliente.
+# Enquanto a lista estiver vazia, a secao de depoimentos nao aparece no site.
+# Formato de cada item:
+#     {"nome": "Nome", "cargo": "Cargo, Empresa", "texto": "O que o cliente disse.", "iniciais": "NC"},
+TESTIMONIALS = []
+
+# Exemplos ficticios antigos (desativados):
+# TESTIMONIALS = [
+#     {
+#         "nome": "Cristina Costa",
+#         "cargo": "Diretora de Operações",
+#         "texto": "A SmartLuup automatizou rotinas criticas e liberou nosso time para pensar no crescimento.",
+#         "iniciais": "CC",
+#     },
+#     {
+#         "nome": "Raphael Hassan",
+#         "cargo": "CEO, NovaLog",
+#         "texto": "O projeto ficou elegante, rapido e muito alinhado com os processos da empresa.",
+#         "iniciais": "RM",
+#     },
+#     {
+#         "nome": "Cecilia Torres",
+#         "cargo": "Head de Produto",
+#         "texto": "Ganhamos previsibilidade, integração e uma experiência digital muito superior.",
+#         "iniciais": "CT",
+#     },
+# ]

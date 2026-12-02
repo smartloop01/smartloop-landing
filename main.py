@@ -23,7 +23,7 @@ def main(page: ft.Page):
 
     # Configuracoes gerais de aparencia e comportamento da pagina.
     page.theme_mode = ft.ThemeMode.DARK
-    page.bgcolor = "#0950C2"
+    page.bgcolor = theme.NAVY
     page.padding = 0
     page.spacing = 0
     page.scroll = ft.ScrollMode.AUTO

@@ -2,16 +2,21 @@ import flet as ft
 
 
 # Cores principais da identidade visual da SmartLuup.
-BG = "#0F172A"
-PANEL = "#1E293B"
-BLUE = "#3B82F6"
-PURPLE = "#8B5CF6"
+# Base: o azul do logo (BRAND) + azul-marinho profundo + amarelo para as acoes.
+BRAND = "#0950C2"      # azul da marca (fundo da hero e da chamada final)
+NAVY = "#0A1430"       # fundo geral do site
+BG = NAVY
+PANEL = "#13224D"      # fundo dos cards
+BLUE = "#6EA2FF"       # azul claro para textos de destaque (legivel no fundo escuro)
+SIGNAL = "#FFC93C"     # amarelo dos botoes principais e numeros
 WHITE = "#FFFFFF"
-MUTED = "#94A3B8"
-CYAN = "#22D3EE"
+MUTED = "#B4C0DA"      # texto secundario
+LINE = "#26386B"       # linhas e bordas discretas
+CYAN = "#7CC4FF"
 GREEN = "#34D399"
-PINK = "#EC4899"
-AMBER = "#F59E0B"
+PURPLE = "#3D6FE0"     # mantido por compatibilidade; agora e um azul da paleta
+PINK = "#5B8CFF"       # mantido por compatibilidade; agora e um azul da paleta
+AMBER = SIGNAL
 
 
 def gradient(colors=None):
@@ -20,11 +25,11 @@ def gradient(colors=None):
     return ft.LinearGradient(
         begin=ft.Alignment(-1, -1),
         end=ft.Alignment(1, 1),
-        colors=colors or ["#0950C2"],
+        colors=colors or [BRAND, "#1D48A6"],
     )
 
 
-def soft_shadow(color="#0950C2", opacity=0.5, blur=30, spread=0):
+def soft_shadow(color=NAVY, opacity=0.35, blur=30, spread=0):
     """Cria uma sombra suave para elementos que precisam de profundidade."""
 
     return [
@@ -32,13 +37,13 @@ def soft_shadow(color="#0950C2", opacity=0.5, blur=30, spread=0):
             blur_radius=blur,
             spread_radius=spread,
             color=ft.Colors.with_opacity(opacity, color),
-            offset=ft.Offset(10, 18),
+            offset=ft.Offset(0, 14),
         )
     ]
 
 
-def glass_bg(opacity=0.55):
-    """Retorna o fundo translucido usado no efeito glassmorphism."""
+def glass_bg(opacity=0.72):
+    """Retorna o fundo dos cards."""
 
     return ft.Colors.with_opacity(opacity, PANEL)
 
@@ -50,11 +55,11 @@ def title_style(size=42):
         size=size,
         weight=ft.FontWeight.W_800,
         color=WHITE,
-        height=1.04,
+        height=1.08,
     )
 
 
 def body_style(size=16, color=MUTED):
     """Estilo padrao dos textos de paragrafo e descricoes."""
 
-    return ft.TextStyle(size=size, color=color, height=1.5)
+    return ft.TextStyle(size=size, color=color, height=1.55)

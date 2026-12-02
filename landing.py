@@ -5,11 +5,12 @@ import threading
 import time
 import inspect
 import textwrap
+from datetime import datetime
 
 import flet as ft
 
 import theme
-from config import CONTACT, PROJECTS, TESTIMONIALS
+from config import COMPANY_CNPJ, COMPANY_LEGAL_NAME, CONTACT, PROJECTS, TESTIMONIALS
 from controls import GlassCard, GlowButton, max_width, section_title
 from ai_agent_service import ask_smartluup_ai
 from lead_service import init_db, save_lead
@@ -38,7 +39,7 @@ DIFFERENTIALS = [
 # Numeros animados exibidos na secao de metricas da empresa.
 METRICS = [
     ("Projetos", 23, "+", ""),
-    ("Mil horas automatizadas", 100, "+", " mil"),
+    ("Horas automatizadas", 100, "+", " mil"),
     ("Clientes", 23, "+", ""),
     ("Satisfação", 98, "", "%"),
 ]
@@ -229,6 +230,12 @@ PRIVACY_POLICIES = {
 }
 
 
+def rounded(value: int) -> ft.BorderRadius:
+    """Atalho para bordas arredondadas iguais nos quatro cantos."""
+
+    return ft.BorderRadius(top_left=value, top_right=value, bottom_left=value, bottom_right=value)
+
+
 class LandingPage:
     """Monta toda a landing page one page da SmartLuup."""
 
@@ -281,14 +288,14 @@ class LandingPage:
                             width=38,
                             height=38,
                             border_radius=99,
-                            bgcolor=ft.Colors.with_opacity(0.18, theme.WHITE),
+                            bgcolor=ft.Colors.with_opacity(0.12, theme.NAVY),
                             alignment=ft.Alignment(0, 0),
-                            content=ft.Icon(ft.Icons.SMART_TOY, size=24, color=theme.WHITE),
+                            content=ft.Icon(ft.Icons.SMART_TOY, size=24, color=theme.NAVY),
                         ),
                         ft.Column(
                             [
-                                ft.Text("Agente", size=12, weight=ft.FontWeight.W_700, color=theme.WHITE),
-                                ft.Text("SmartLuup", size=15, weight=ft.FontWeight.W_900, color=theme.WHITE),
+                                ft.Text("Agente", size=12, weight=ft.FontWeight.W_700, color=theme.NAVY),
+                                ft.Text("SmartLuup", size=15, weight=ft.FontWeight.W_900, color=theme.NAVY),
                             ],
                             spacing=0,
                             alignment=ft.MainAxisAlignment.CENTER,
@@ -299,8 +306,8 @@ class LandingPage:
                 ),
             ),
             tooltip="Agente IA SmartLuup",
-            bgcolor=theme.GREEN,
-            foreground_color=theme.WHITE,
+            bgcolor=theme.SIGNAL,
+            foreground_color=theme.NAVY,
             width=168,
             height=62,
             shape=ft.RoundedRectangleBorder(radius=31),
@@ -322,7 +329,7 @@ class LandingPage:
             gradient=ft.LinearGradient(
                 begin=ft.Alignment(-1, -1),
                 end=ft.Alignment(1, 1),
-                colors=[theme.BG, "#0C0F1A", "#120E1B", theme.BG],
+                colors=[theme.NAVY, "#0D1A3D", theme.NAVY],
             ),
             content=ft.Column(
                 [
@@ -333,7 +340,8 @@ class LandingPage:
                     self.portfolio(),
                     self.metrics(),
                     self.differentials(),
-                    self.testimonials(),
+                    # Depoimentos so aparecem quando houver depoimentos reais em config.py.
+                    *([self.testimonials()] if TESTIMONIALS else []),
                     self.final_cta(),
                     self.footer(),
                 ],
@@ -343,174 +351,132 @@ class LandingPage:
         )
 
     def hero(self) -> ft.Control:
-        """Primeira dobra do site: logo, texto principal, CTA e dashboard."""
+        """Primeira dobra do site: logo, texto principal, botoes e painel de automacoes."""
 
         mobile = self.is_mobile()
-        logo_width = 330 if mobile else 700
-        logo_height = 92 if mobile else 180
-        hero_title_size = 31 if mobile else 48
-        hero_body_size = 16 if mobile else 25
-        hero_text_height = None if mobile else 430
-        button_top_padding = 22 if mobile else 80
-        dashboard_padding = 18 if mobile else 32
-        dashboard_inner_width = 250 if mobile else 290
-        dashboard_inner_height = 170 if mobile else 200
-        logo = ft.Container(
-            width=logo_width,
-            height=logo_height,
-            content=ft.Image(
-                src="logonovosmartluup.png",
-                width=logo_width,
-                height=logo_height,
-                fit=ft.BoxFit.CONTAIN,
-                border_radius=22,
-            ),
-            alignment=ft.Alignment(0, 0),
+        align = ft.CrossAxisAlignment.CENTER if mobile else ft.CrossAxisAlignment.START
+        text_align = ft.TextAlign.CENTER if mobile else ft.TextAlign.LEFT
+
+        logo = ft.Image(
+            src="logonovosmartluup.png",
+            width=300 if mobile else 400,
+            height=110 if mobile else 150,
+            fit=ft.BoxFit.CONTAIN,
         )
-        dashboard = GlassCard(
-            ft.Column(
+
+        def task_row(title: str, subtitle: str) -> ft.Control:
+            """Linha do painel: uma tarefa da empresa que roda sozinha."""
+
+            return ft.Container(
+                padding=ft.Padding(16, 14, 16, 14),
+                border_radius=rounded(16),
+                bgcolor=ft.Colors.with_opacity(0.08, theme.WHITE),
+                border=ft.Border.all(1, ft.Colors.with_opacity(0.14, theme.WHITE)),
+                content=ft.Row(
+                    [
+                        ft.Container(
+                            width=34,
+                            height=34,
+                            border_radius=rounded(99),
+                            bgcolor=theme.SIGNAL,
+                            alignment=ft.Alignment(0, 0),
+                            content=ft.Icon(ft.Icons.CHECK, size=20, color=theme.NAVY),
+                        ),
+                        ft.Column(
+                            [
+                                ft.Text(title, size=16, weight=ft.FontWeight.W_700, color=theme.WHITE),
+                                ft.Text(subtitle, size=13, color=ft.Colors.with_opacity(0.75, theme.WHITE)),
+                            ],
+                            spacing=2,
+                        ),
+                    ],
+                    spacing=14,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+            )
+
+        # Painel que mostra, na pratica, o que a SmartLuup entrega.
+        automation_panel = ft.Container(
+            padding=18 if mobile else 26,
+            border_radius=rounded(24),
+            bgcolor=ft.Colors.with_opacity(0.30, theme.NAVY),
+            border=ft.Border.all(1, ft.Colors.with_opacity(0.18, theme.WHITE)),
+            content=ft.Column(
                 [
                     ft.Row(
                         [
-                            ft.Text("Smart Dashboard",
-                                    size=18,
-                                     color=theme.WHITE,
-                                       weight=ft.FontWeight.W_800),
-                            ft.Container(width=10,
-                                          height=10,
-                                            border_radius=99,
-                                             bgcolor=theme.GREEN),
+                            ft.Text("Rodando agora", size=17, weight=ft.FontWeight.W_800, color=theme.WHITE),
+                            ft.Container(width=10, height=10, border_radius=rounded(99), bgcolor=theme.GREEN),
                         ],
-                        alignment=ft.MainAxisAlignment.CENTER,
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
+                    task_row("Notas fiscais", "lançadas no ERP automaticamente"),
+                    task_row("Leads do WhatsApp", "qualificados pela IA"),
+                    task_row("Relatório do dia", "enviado às 7h para a diretoria"),
                     ft.Row(
                         [
-                            ft.Container(
-    width=dashboard_inner_width,
-    height=dashboard_inner_height,
-    
-    border_radius=ft.BorderRadius(
-        top_left=1,
-        top_right=1,
-        bottom_left=1,
-        bottom_right=1,
-    ),
-    gradient=theme.gradient(
-        [   
-            "#0950C2",    
-        ],
-        
-    ),
-    content=ft.Column(
-        [
-            ft.Icon(
-                ft.Icons.SMART_TOY,
-                size=48,
-                color=theme.WHITE,
-            ),
-            ft.Text(
-                "IA + RPA",
-                size=28,
-                weight=ft.FontWeight.W_800,
-                color=theme.WHITE,
-                text_align=ft.TextAlign.CENTER,
-            ),
-            ft.Text(
-                "Operação em alta Performance",
-                size=16,
-                color=ft.Colors.with_opacity(0.84, theme.WHITE),
-                text_align=ft.TextAlign.CENTER,
-            ),
-        ],
-        spacing=10,
-        alignment=ft.MainAxisAlignment.CENTER,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-    ),
-    alignment=ft.Alignment(0, 0),
-                            ),
+                            self.mini_stat("87%", "menos retrabalho", theme.SIGNAL),
+                            self.mini_stat("24/7", "execução ativa", theme.SIGNAL),
                         ],
-                        alignment=ft.MainAxisAlignment.CENTER,
-                    ),
-                    ft.Row(
-                        [
-                            self.mini_stat("87%", "Menos Retrabalho",theme.GREEN),
-                            self.mini_stat("24/7", "Execução Ativa", theme.GREEN),
-                        ],
-                        spacing=14,
-                    ),
-                    ft.Row(
-                        [
-                            self.progress_tile("Fluxos", 0.82, theme.BLUE),
-                            self.progress_tile("Insights", 0.68, theme.BLUE),
-                        ],
-                        spacing=14,
+                        spacing=12,
                     ),
                 ],
-                spacing=16,
+                spacing=12,
             ),
-            padding=dashboard_padding,
+        )
+
+        hero_text = ft.Column(
+            [
+                ft.Text(
+                    "Transformando empresas com tecnologia inteligente",
+                    style=theme.title_style(34 if mobile else 56),
+                    text_align=text_align,
+                ),
+                ft.Text(
+                    "Automação, IA, sites e aplicativos para acelerar o crescimento do seu negócio, sem aumentar o retrabalho da equipe.",
+                    style=theme.body_style(16 if mobile else 20, ft.Colors.with_opacity(0.88, theme.WHITE)),
+                    text_align=text_align,
+                ),
+                ft.Container(
+                    padding=ft.Padding(0, 10, 0, 0),
+                    content=ft.Row(
+                        [
+                            GlowButton("Solicitar orçamento", ft.Icons.ROCKET_LAUNCH,
+                                       self.show_budget_form_handler()),
+                            GlowButton("Conversar com o agente IA", ft.Icons.SMART_TOY,
+                                       lambda _: self.show_ai_agent(), primary=False),
+                        ],
+                        wrap=True,
+                        spacing=12,
+                        run_spacing=12,
+                        alignment=ft.MainAxisAlignment.CENTER if mobile else ft.MainAxisAlignment.START,
+                    ),
+                ),
+            ],
+            spacing=18,
+            horizontal_alignment=align,
         )
 
         hero_content = ft.ResponsiveRow(
             [
-                ft.Container(
-                    col={"xs": 12, "md": 6, "lg": 7},
-                    width=10,
-                    height=hero_text_height,
-                    
-                    content=ft.Column(
-                        [
-                            ft.Text(
-                                "Transformando Empresas com Tecnologia Inteligente",
-                                style=theme.title_style(hero_title_size),
-                                text_align=ft.TextAlign.CENTER,
-                            ),
-                            ft.Text(
-                                "Automação, IA, Sites e Aplicativos para acelerar o crescimento do seu negocio.",
-                                color="#d6d6d6",
-                                style=theme.body_style(hero_body_size),
-                                text_align=ft.TextAlign.CENTER,
-                            ),
-                            ft.Container(
-                                padding=ft.Padding(0, button_top_padding, 0, 0),
-                                content=ft.Row(
-                                [
-                                    GlowButton("Solicitar Orçamento",
-                                                ft.Icons.ROCKET_LAUNCH,
-                                                  self.show_budget_form_handler()),
-                                    
-                                ],
-                                wrap=False,
-                                spacing=10,
-                                alignment=ft.MainAxisAlignment.CENTER,
-                                ),     
-                            ),
-                        ],
-                        spacing=0,
-                        alignment=ft.MainAxisAlignment.CENTER,
-                        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                    ),
-                ),
-                ft.Container(col={"xs": 12, "md": 6}, content=dashboard,
-                              padding=ft.Padding(0, 0, 0, 0)),
+                ft.Container(col={"xs": 12, "md": 7}, content=hero_text),
+                ft.Container(col={"xs": 12, "md": 5}, content=automation_panel),
             ],
-            spacing=26,
-            run_spacing=16 if mobile else 26,
-            alignment=ft.MainAxisAlignment.CENTER,
+            spacing=40,
+            run_spacing=28,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         )
 
+        # A hero usa o mesmo azul do logo para ele se integrar ao fundo.
         return ft.Container(
             key="top",
-            padding=ft.Padding(0, 18 if mobile else 34, 0, 32 if mobile else 56),
+            bgcolor=theme.BRAND,
+            padding=ft.Padding(0, 10 if mobile else 20, 0, 40 if mobile else 80),
             content=max_width(
                 ft.Column(
-                    [
-                        logo,
-                        hero_content,
-                    ],
-                    spacing=14 if mobile else 0,
-                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                    [logo, hero_content],
+                    spacing=8 if mobile else 16,
+                    horizontal_alignment=align,
                 ),
                 padding=18 if mobile else 56,
             ),
@@ -576,15 +542,21 @@ class LandingPage:
                     content=GlassCard(
                         ft.Column(
                             [
-                                ft.Icon(getattr(ft.Icons, icon.upper()), size=40, color="#0950C2"),
+                                ft.Container(
+                                    width=54,
+                                    height=54,
+                                    border_radius=rounded(14),
+                                    bgcolor=ft.Colors.with_opacity(0.10, theme.BLUE),
+                                    alignment=ft.Alignment(0, 0),
+                                    content=ft.Icon(getattr(ft.Icons, icon.upper()), size=28, color=theme.BLUE),
+                                ),
                                 ft.Text(title, size=20,
                                          weight=ft.FontWeight.W_800,
                                            color=theme.WHITE),
-                                ft.Text(desc, color=theme.WHITE,
-                                         style=theme.body_style(14)),
+                                ft.Text(desc, style=theme.body_style(15)),
                             ],
                             spacing=12,
-                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                            horizontal_alignment=ft.CrossAxisAlignment.START,
                         ),
                         padding=24,
                     ),
@@ -594,7 +566,7 @@ class LandingPage:
             "dashboard",
             ft.Column(
                 [
-                    section_title("Dashboard Inteligente", 
+                    section_title("O que fazemos",
                                    "Soluções digitais para acelerar sua empresa"
                                    ),
                     ft.ResponsiveRow(cards, 
@@ -677,7 +649,7 @@ class LandingPage:
             "portfolio",
             ft.Column(
                 [
-                    section_title("", "Soluções Digitais"),
+                    section_title("Projetos", "Veja nossas soluções funcionando"),
                     ft.ResponsiveRow(project_cards, spacing=18,
                                       run_spacing=18,
                                         alignment=ft.MainAxisAlignment.CENTER),
@@ -690,59 +662,32 @@ class LandingPage:
     def project_card(self, project: dict) -> ft.Control:
         """Cria o card individual de um projeto do portfolio."""
 
-        image = ft.Container(
-            height=100,
-            width=100,
-            alignment=ft.Alignment(0, 0),
-            padding=ft.Padding(2, 0, 0, 2),
-            border_radius=ft.BorderRadius(
-                    top_left=14,
-                    top_right=14,
-                    bottom_left=14,
-                    bottom_right=14,
-                ),
-            gradient=theme.gradient([theme.BLUE, theme.BLUE, theme.BLUE]),
-            content=ft.Column(
-                [
-                    ft.Icon(ft.Icons.ENGINEERING, size=48, color=theme.WHITE),
-                    ft.Text(project["imagem"], size=24,
-                             weight=ft.FontWeight.W_800, color=theme.WHITE),
-                ],
-                alignment=ft.MainAxisAlignment.CENTER,
-                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                spacing=8,
-            ),
+        is_demo = str(project.get("link", "")).startswith("demo:")
+        header = ft.Container(
+            height=130,
+            border_radius=rounded(16),
+            gradient=theme.gradient([theme.BRAND, "#13306F"]),
+            padding=ft.Padding(20, 16, 20, 14),
+            alignment=ft.Alignment(-1, 1),
+            content=ft.Text(project["imagem"], size=48, weight=ft.FontWeight.W_900, color=theme.WHITE),
         )
         return GlassCard(
             ft.Column(
                 [
-                    image,
-                    ft.Row(
-                        [
-                            ft.Text(project["categoria"],
-                                     size=16, weight=ft.FontWeight.W_800, 
-                                     color=theme.BLUE),
-                            ft.Icon(ft.Icons.OPEN_IN_NEW,
-                                     size=16,
-                                     color=theme.MUTED),
-                        ],
-                        alignment=ft.MainAxisAlignment.CENTER,
-                    ),
-                    ft.Text(project["nome"], size=22, weight=ft.FontWeight.W_800,
-                             color=theme.WHITE),
-                    ft.Text(project["descricao"],
-                             style=theme.body_style(16, theme.WHITE),
-                             text_align=ft.TextAlign.CENTER,
-                             width=260),
-                    GlowButton("Acessar",
-                                ft.Icons.ARROW_OUTWARD, 
-                                self.project_link_handler(project),
-                                  primary=False),
+                    header,
+                    ft.Text(project["categoria"], size=14, weight=ft.FontWeight.W_700, color=theme.SIGNAL),
+                    ft.Text(project["nome"], size=22, weight=ft.FontWeight.W_800, color=theme.WHITE),
+                    ft.Text(project["descricao"], style=theme.body_style(15)),
+                    ft.Container(height=4),
+                    GlowButton("Ver demonstração" if is_demo else "Acessar projeto",
+                               ft.Icons.ARROW_OUTWARD,
+                               self.project_link_handler(project),
+                               primary=False),
                 ],
-                spacing=14,
-                   horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=10,
+                horizontal_alignment=ft.CrossAxisAlignment.START,
             ),
-            padding=18,
+            padding=16,
         )
 
     def project_link_handler(self, project: dict):
@@ -1083,9 +1028,9 @@ class LandingPage:
         cards = []
         self.metric_values = []
         for label, _, prefix, suffix in METRICS:
-            value = ft.Text(f"{prefix}0{suffix}", size=34,
-                             weight=ft.FontWeight.W_800,
-                               color=theme.WHITE)
+            value = ft.Text(f"{prefix}0{suffix}", size=44,
+                             weight=ft.FontWeight.W_900,
+                               color=theme.SIGNAL)
             self.metric_values.append(value)
             cards.append(
                 ft.Container(
@@ -1094,7 +1039,7 @@ class LandingPage:
                         ft.Column(
                             [
                                 value,
-                                ft.Text(label, color=theme.WHITE, size=16),
+                                ft.Text(label, color=theme.MUTED, size=15),
                             ],
                             spacing=6,
                             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -1121,7 +1066,7 @@ class LandingPage:
                             [
                                 ft.Icon(getattr(ft.Icons,
                                                  icon.upper()), 
-                                                 size=28, color=theme.GREEN),
+                                                 size=26, color=theme.SIGNAL),
                                 ft.Text(title, size=14,
                                          weight=ft.FontWeight.W_800,
                                            color=theme.WHITE),
@@ -1201,33 +1146,42 @@ class LandingPage:
         )
 
     def final_cta(self) -> ft.Control:
-        """Monta a chamada final para o WhatsApp."""
+        """Monta a chamada final para WhatsApp e formulario."""
 
         mobile = self.is_mobile()
         return self.section(
             "cta",
-            GlassCard(
-                ft.Column(
+            ft.Container(
+                padding=26 if mobile else 56,
+                border_radius=rounded(28),
+                bgcolor=theme.BRAND,
+                content=ft.Column(
                     [
-                        ft.Text("Pronto para Automatizar seu Negócio?", style=theme.title_style(29 if mobile else 42), text_align=ft.TextAlign.CENTER),
+                        ft.Text("Pronto para automatizar seu negócio?",
+                                style=theme.title_style(29 if mobile else 44),
+                                text_align=ft.TextAlign.CENTER),
                         ft.Text(
-                            "Vamos Desenhar um Fluxo mais Rápido, Inteligente e Lucrativo para sua Empresa.",
-                            color="#d6d6d6",
-                            style=theme.body_style(15 if mobile else 17),
+                            "Conte qual processo toma mais tempo da sua equipe. Respondemos com um caminho para resolver.",
+                            style=theme.body_style(15 if mobile else 18, ft.Colors.with_opacity(0.88, theme.WHITE)),
                             text_align=ft.TextAlign.CENTER,
-                            width=300 if mobile else None,
+                            width=300 if mobile else 640,
                         ),
-                        GlowButton("Falar no WhatsApp",
-                                    ft.Icons.CHAT_BUBBLE,
-                                      url=CONTACT.whatsapp),
+                        ft.Container(height=4),
+                        ft.Row(
+                            [
+                                GlowButton("Falar no WhatsApp", ft.Icons.CHAT_BUBBLE, url=CONTACT.whatsapp),
+                                GlowButton("Solicitar orçamento", ft.Icons.EDIT_NOTE,
+                                           self.show_budget_form_handler(), primary=False),
+                            ],
+                            wrap=True,
+                            spacing=12,
+                            run_spacing=12,
+                            alignment=ft.MainAxisAlignment.CENTER,
+                        ),
                     ],
                     spacing=14 if mobile else 18,
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
-                padding=22 if mobile else 36,
-                gradient_colors=[ft.Colors.with_opacity(0.25, theme.BLUE),
-                                 ft.Colors.with_opacity(0.10, theme.PURPLE)
-                                 ],
             ),
         )
 
@@ -1344,23 +1298,22 @@ class LandingPage:
             content=max_width(
                 ft.Column(
                     [
-                        ft.Text("SmartLuup", size=26, weight=ft.FontWeight.W_800,
-                                 color=theme.WHITE, text_align=ft.TextAlign.CENTER),
+                        ft.Image(src="logonovosmartluup.png", width=220, height=80, fit=ft.BoxFit.CONTAIN),
                         ft.Text("Automação • IA • Sites • Aplicativos",
-                                 color=theme.WHITE, text_align=ft.TextAlign.CENTER,
+                                 color=theme.MUTED, text_align=ft.TextAlign.CENTER,
                                  width=310 if mobile else None),
-                        ft.Text("CNPJ: 44.271.186/0001-99",
-                                 color=theme.WHITE, text_align=ft.TextAlign.CENTER,
+                        ft.Container(height=4),
+                        ft.Text(COMPANY_LEGAL_NAME, color=theme.WHITE, weight=ft.FontWeight.W_700,
+                                 text_align=ft.TextAlign.CENTER, width=310 if mobile else None),
+                        ft.Text(f"CNPJ {COMPANY_CNPJ}",
+                                 color=theme.MUTED, text_align=ft.TextAlign.CENTER,
                                  width=310 if mobile else None),
-                        ft.Text("© 2024 SmartLuup. Todos os direitos reservados",
-                                 color=theme.WHITE, text_align=ft.TextAlign.CENTER,
+                        ft.Text(f"© {datetime.now().year} SmartLuup. Todos os direitos reservados.",
+                                 color=theme.MUTED, size=13, text_align=ft.TextAlign.CENTER,
                                  width=310 if mobile else None),
-                        ft.Text(
-                            "Desenvolvido por SmartLuup. Valter Lira. Tecnologia Python",
-                            color=theme.WHITE,
-                            text_align=ft.TextAlign.CENTER,
-                            width=310 if mobile else None,
-                        ),         
+                        ft.Text("Desenvolvido por SmartLuup. Valter Lira. Tecnologia Python",
+                                 color=theme.MUTED, size=13, text_align=ft.TextAlign.CENTER,
+                                 width=310 if mobile else None),
                         ft.Container(
                             width=330 if mobile else 720,
                             alignment=ft.Alignment(0, 0),
@@ -1992,7 +1945,8 @@ class LandingPage:
         """Inicia animacoes que rodam depois que a pagina carregou."""
 
         threading.Thread(target=self._animate_metrics, daemon=True).start()
-        threading.Thread(target=self._rotate_testimonials, daemon=True).start()
+        if TESTIMONIALS:
+            threading.Thread(target=self._rotate_testimonials, daemon=True).start()
 
     def _animate_metrics(self):
         """Anima os numeros da secao de metricas progressivamente."""
